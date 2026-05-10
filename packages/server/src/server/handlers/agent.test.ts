@@ -184,6 +184,23 @@ describe('Agent Handlers', () => {
       });
     });
 
+    it('should include configured agent metadata', async () => {
+      const metadataAgent = makeMockAgent({
+        name: 'metadata-agent',
+        metadata: { type: 'support', owner: 'agents-team' },
+      });
+      const mastraWithMetadataAgent = makeMastraMock({
+        agents: { 'metadata-agent': metadataAgent },
+      });
+
+      const result = await LIST_AGENTS_ROUTE.handler({
+        ...createTestServerContext({ mastra: mastraWithMetadataAgent }),
+        requestContext,
+      });
+
+      expect(result['metadata-agent']?.metadata).toEqual({ type: 'support', owner: 'agents-team' });
+    });
+
     it('should return agents with serialized processors', async () => {
       const unicodeNormalizer = new UnicodeNormalizer();
       const tokenLimiter = new TokenLimiterProcessor({ limit: 1000 });
@@ -638,6 +655,24 @@ describe('Agent Handlers', () => {
           model: { modelId: 'gpt-4.1', provider: 'openai.responses', modelVersion: 'v2' },
         },
       ]);
+    });
+
+    it('should include configured agent metadata', async () => {
+      const metadataAgent = makeMockAgent({
+        name: 'metadata-agent',
+        metadata: { type: 'support', owner: 'agents-team' },
+      });
+      const mastraWithMetadataAgent = makeMastraMock({
+        agents: { 'metadata-agent': metadataAgent },
+      });
+
+      const result = await GET_AGENT_BY_ID_ROUTE.handler({
+        ...createTestServerContext({ mastra: mastraWithMetadataAgent }),
+        agentId: 'metadata-agent',
+        requestContext,
+      });
+
+      expect(result.metadata).toEqual({ type: 'support', owner: 'agents-team' });
     });
 
     it('should use Studio placeholder context when serializing an agent from Studio', async () => {

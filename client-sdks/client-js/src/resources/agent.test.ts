@@ -462,6 +462,7 @@ describe('Agent Client Methods', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    global.fetch = vi.fn();
     client = new MastraClient(clientOptions);
     agent = client.getAgent('test-agent');
   });
@@ -503,7 +504,12 @@ describe('Agent Client Methods', () => {
   });
 
   it('should get agent details', async () => {
-    const mockResponse = { id: 'test-agent', name: 'Test Agent', instructions: 'Be helpful' };
+    const mockResponse = {
+      id: 'test-agent',
+      name: 'Test Agent',
+      instructions: 'Be helpful',
+      metadata: { type: 'support' },
+    };
     mockFetchResponse(mockResponse);
 
     const result = await agent.details();

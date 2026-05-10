@@ -672,6 +672,7 @@ describe('Stored Agents via MastraEditor', () => {
       expect(agent).toBeInstanceOf(Agent);
       expect(agent?.id).toBe('full-agent');
       expect(agent?.name).toBe('Full Test Agent');
+      expect(agent?.getMetadata()).toEqual({ version: '2.0', feature: 'full-test' });
     });
 
     it('should resolve scorers with sampling config from stored config', async () => {

@@ -12,6 +12,23 @@ import type { AgentConfig } from './types';
  * Issue #9657: defaultOptions.structuredOutput should accept Zod schemas
  */
 describe('Agent Type Tests', () => {
+  describe('metadata config', () => {
+    it('should accept static metadata on AgentConfig', () => {
+      const config: Pick<AgentConfig<'metadata-agent'>, 'id' | 'name' | 'instructions' | 'model' | 'metadata'> = {
+        id: 'metadata-agent',
+        name: 'Metadata Agent',
+        instructions: 'You are a helpful assistant',
+        model: {} as any,
+        metadata: {
+          type: 'support',
+          owner: 'agents-team',
+        },
+      };
+
+      expectTypeOf(config.metadata).toEqualTypeOf<Record<string, unknown> | undefined>();
+    });
+  });
+
   describe('Issue #9657: defaultOptions.structuredOutput should accept Zod schemas', () => {
     it('should allow Zod schema in AgentExecutionOptions.structuredOutput when OUTPUT is specified', () => {
       const mySchema = z.object({

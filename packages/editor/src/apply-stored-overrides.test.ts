@@ -13,6 +13,7 @@ describe('applyStoredOverrides', () => {
       name: 'Code Agent',
       instructions: 'You are a code-defined agent.',
       model: 'openai/gpt-4o',
+      metadata: { source: 'code', type: 'assistant' },
     });
     const mastra = new Mastra({
       storage,
@@ -36,6 +37,19 @@ describe('applyStoredOverrides', () => {
     expect(result).toBe(codeAgent);
     const instructions = await result.getInstructions();
     expect(instructions).toBe('You are a code-defined agent.');
+  });
+
+  it('preserves code agent metadata when applying stored overrides', async () => {
+    const { editor, codeAgent } = await setup({
+      name: 'Stored Agent Name',
+      instructions: 'You are a stored-config agent with updated instructions.',
+      model: { provider: 'openai', name: 'gpt-4o' },
+      metadata: { source: 'stored', type: 'stored-assistant' },
+    });
+
+    const result = await editor.agent.applyStoredOverrides(codeAgent);
+
+    expect(result.getMetadata()).toEqual({ source: 'code', type: 'assistant' });
   });
 
   it('overrides instructions from stored config', async () => {

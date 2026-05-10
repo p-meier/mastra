@@ -54,6 +54,28 @@ export const agent3 = new Agent({
 })
 ```
 
+### Agent metadata
+
+Use `metadata` to attach static classification data to an agent. This data is returned by `agent.getMetadata()` and by the Agents API.
+
+```typescript title="src/mastra/agents/support-agent.ts"
+import { Agent } from '@mastra/core/agent'
+
+export const supportAgent = new Agent({
+  id: 'support-agent',
+  name: 'Support Agent',
+  instructions: 'You help customers with support requests.',
+  model: 'openai/gpt-5.4',
+  metadata: {
+    type: 'support',
+    owner: 'support-team',
+  },
+})
+
+const metadata = supportAgent.getMetadata()
+console.log(metadata?.type)
+```
+
 ### Provider-specific configurations
 
 Each model provider also enables a few different options, including prompt caching and configuring reasoning. You can set `providerOptions` on the instruction level to set different caching strategy per system instruction/prompt.
@@ -129,6 +151,13 @@ export const agent = new Agent({
     type: 'string',
     isOptional: true,
     description: "Optional description of the agent's purpose and capabilities.",
+  },
+  {
+    name: 'metadata',
+    type: 'Record<string, unknown>',
+    isOptional: true,
+    description:
+      'Static metadata for classifying or annotating the agent. Returned by `getMetadata()` and the Agents API.',
   },
   {
     name: 'instructions',

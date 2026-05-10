@@ -5361,6 +5361,25 @@ function agentTests({ version }: { version: 'v1' | 'v2' }) {
 }
 
 describe('Agent Tests', () => {
+  describe('metadata', () => {
+    it('returns configured metadata and preserves it when forked', () => {
+      const metadata = {
+        type: 'support',
+        owner: 'agents-team',
+      };
+      const agent = new Agent({
+        id: 'metadata-agent',
+        name: 'metadata-agent',
+        instructions: 'You are a helpful assistant.',
+        model: 'openai/gpt-5',
+        metadata,
+      });
+
+      expect(agent.getMetadata()).toEqual(metadata);
+      expect(agent.__fork().getMetadata()).toEqual(metadata);
+    });
+  });
+
   describe('prepareStep', () => {
     it('should allow adding new tools via prepareStep', async () => {
       let capturedTools: any;
