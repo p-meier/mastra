@@ -8,7 +8,7 @@ import type {
   StorageListSkillsOutput,
 } from '../../types';
 import type { SkillVersion, CreateSkillVersionInput, ListSkillVersionsInput, ListSkillVersionsOutput } from './base';
-import { SkillsStorage } from './base';
+import { SkillsStorage, getChangedSkillSnapshotFields } from './base';
 
 export class FilesystemSkillsStorage extends SkillsStorage {
   private helpers: FilesystemVersionedHelpers<StorageSkillType, SkillVersion>;
@@ -128,12 +128,7 @@ export class FilesystemSkillsStorage extends SkillsStorage {
         ...configFields,
       };
 
-      const changedFields = configFieldNames.filter(
-        field =>
-          field in configFields &&
-          JSON.stringify(configFields[field as keyof typeof configFields]) !==
-            JSON.stringify(latestConfig[field as keyof typeof latestConfig]),
-      );
+      const changedFields = getChangedSkillSnapshotFields(configFieldNames, configFields, latestConfig);
 
       if (changedFields.length > 0) {
         const newVersionId = crypto.randomUUID();

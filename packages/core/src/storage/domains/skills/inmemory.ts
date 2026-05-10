@@ -19,7 +19,7 @@ import type {
   SkillVersionOrderBy,
   SkillVersionSortDirection,
 } from './base';
-import { SkillsStorage } from './base';
+import { SkillsStorage, getChangedSkillSnapshotFields } from './base';
 
 export class InMemorySkillsStorage extends SkillsStorage {
   private db: InMemoryDB;
@@ -155,12 +155,7 @@ export class InMemorySkillsStorage extends SkillsStorage {
       };
 
       // Identify which fields changed
-      const changedFields = configFieldNames.filter(
-        field =>
-          field in configFields &&
-          JSON.stringify(configFields[field as keyof typeof configFields]) !==
-            JSON.stringify(latestConfig[field as keyof typeof latestConfig]),
-      );
+      const changedFields = getChangedSkillSnapshotFields(configFieldNames, configFields, latestConfig);
 
       // Only create a new version if something actually changed
       if (changedFields.length > 0) {

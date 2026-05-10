@@ -22,6 +22,7 @@ import type {
   ListSkillVersionsInput,
   ListSkillVersionsOutput,
 } from '@mastra/core/storage/domains/skills';
+import { getChangedSkillSnapshotFields } from '@mastra/core/storage/domains/skills';
 import { PgDB, resolvePgConfig } from '../../db';
 import type { PgDomainConfig } from '../../db';
 import { getTableName, getSchemaName } from '../utils';
@@ -249,12 +250,7 @@ export class SkillsPG extends SkillsStorage {
         } = latestVersion;
 
         const newConfig = { ...latestConfig, ...configFields };
-        const changedFields = SNAPSHOT_FIELDS.filter(
-          field =>
-            field in configFields &&
-            JSON.stringify(configFields[field as keyof typeof configFields]) !==
-              JSON.stringify(latestConfig[field as keyof typeof latestConfig]),
-        );
+        const changedFields = getChangedSkillSnapshotFields(SNAPSHOT_FIELDS, configFields, latestConfig);
 
         if (changedFields.length > 0) {
           versionCreated = true;

@@ -23,6 +23,7 @@ import type {
   ListSkillVersionsInput,
   ListSkillVersionsOutput,
 } from '@mastra/core/storage/domains/skills';
+import { getChangedSkillSnapshotFields } from '@mastra/core/storage/domains/skills';
 import { LibSQLDB, resolveClient } from '../../db';
 import type { LibSQLDomainConfig } from '../../db';
 import { buildSelectColumns } from '../../db/utils';
@@ -218,12 +219,7 @@ export class SkillsLibSQL extends SkillsStorage {
         } = latestVersion;
 
         const newConfig = { ...latestConfig, ...configFields };
-        const changedFields = configFieldNames.filter(
-          field =>
-            field in configFields &&
-            JSON.stringify(configFields[field as keyof typeof configFields]) !==
-              JSON.stringify(latestConfig[field as keyof typeof latestConfig]),
-        );
+        const changedFields = getChangedSkillSnapshotFields(configFieldNames, configFields, latestConfig);
 
         if (changedFields.length > 0) {
           const newVersionId = crypto.randomUUID();

@@ -56,6 +56,59 @@ export interface ListSkillVersionsInput extends ListVersionsInputBase {
  */
 export interface ListSkillVersionsOutput extends ListVersionsOutputBase<SkillVersion> {}
 
+function sortKeys(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+function normalizeSnapshotValueForComparison(value: unknown, topLevel = true): unknown {
+  if (value === undefined || (topLevel && value === null)) {
+    return undefined;
+  }
+
+  if (value instanceof Date) {
+    return value.toJSON();
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(item => (item === undefined ? null : normalizeSnapshotValueForComparison(item, false)));
+  }
+
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const normalized: Record<string, unknown> = {};
+
+    for (const key of Object.keys(record).sort(sortKeys)) {
+      const normalizedValue = normalizeSnapshotValueForComparison(record[key], false);
+      if (normalizedValue !== undefined) {
+        normalized[key] = normalizedValue;
+      }
+    }
+
+    return normalized;
+  }
+
+  return value;
+}
+
+export function areSkillSnapshotValuesEqual(left: unknown, right: unknown): boolean {
+  return (
+    JSON.stringify(normalizeSnapshotValueForComparison(left)) ===
+    JSON.stringify(normalizeSnapshotValueForComparison(right))
+  );
+}
+
+export function getChangedSkillSnapshotFields(
+  fieldNames: readonly string[],
+  updates: Record<string, unknown>,
+  latestConfig: Record<string, unknown>,
+): string[] {
+  return fieldNames.filter(
+    field => field in updates && !areSkillSnapshotValuesEqual(updates[field], latestConfig[field]),
+  );
+}
+
 // ============================================================================
 // SkillsStorage Base Class
 // ============================================================================
